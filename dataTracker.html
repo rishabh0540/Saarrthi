@@ -146,15 +146,26 @@
             const today = new Date();
             today.setHours(0, 0, 0, 0);
 
-            const catalog = [
-                { Region: "North", City: "Chicago", Sales_Rep: "Sarah J.", Product_ID: "P-200", Category: "Laptop", Product_Name: "ProBook X1", Unit_Price: 1200 },
-                { Region: "West", City: "Seattle", Sales_Rep: "Mike R.", Product_ID: "P-105", Category: "Accessories", Product_Name: "Wireless Mouse", Unit_Price: 25 },
-                { Region: "South", City: "Austin", Sales_Rep: "Emily D.", Product_ID: "P-300", Category: "Tablet", Product_Name: "TabUltra 10", Unit_Price: 450 },
-                { Region: "East", City: "New York", Sales_Rep: "John S.", Product_ID: "P-400", Category: "Phone", Product_Name: "SmartPhone Z", Unit_Price: 800 },
-                { Region: "North", City: "Detroit", Sales_Rep: "Sarah J.", Product_ID: "P-500", Category: "Accessories", Product_Name: "Monitor 24in", Unit_Price: 200 },
-                { Region: "West", City: "San Fran", Sales_Rep: "Mike R.", Product_ID: "P-210", Category: "Laptop", Product_Name: "AirLite 14", Unit_Price: 980 },
-                { Region: "East", City: "Boston", Sales_Rep: "John S.", Product_ID: "P-310", Category: "Tablet", Product_Name: "SlatePro 12", Unit_Price: 620 },
-                { Region: "South", City: "Houston", Sales_Rep: "Emily D.", Product_ID: "P-410", Category: "Phone", Product_Name: "PixelEdge 9", Unit_Price: 720 }
+            const locations = [
+                { Region: "North", City: "Chicago", Sales_Rep: "Sarah J." },
+                { Region: "West", City: "Seattle", Sales_Rep: "Mike R." },
+                { Region: "South", City: "Austin", Sales_Rep: "Emily D." },
+                { Region: "East", City: "New York", Sales_Rep: "John S." },
+                { Region: "North", City: "Detroit", Sales_Rep: "Sarah J." },
+                { Region: "West", City: "San Fran", Sales_Rep: "Mike R." },
+                { Region: "East", City: "Boston", Sales_Rep: "John S." },
+                { Region: "South", City: "Houston", Sales_Rep: "Emily D." }
+            ];
+
+            const products = [
+                { Product_ID: "P-200", Category: "Laptop", Product_Name: "ProBook X1", Unit_Price: 1200 },
+                { Product_ID: "P-105", Category: "Accessories", Product_Name: "Wireless Mouse", Unit_Price: 180 },
+                { Product_ID: "P-300", Category: "Tablet", Product_Name: "TabUltra 10", Unit_Price: 450 },
+                { Product_ID: "P-400", Category: "Phone", Product_Name: "SmartPhone Z", Unit_Price: 800 },
+                { Product_ID: "P-500", Category: "Accessories", Product_Name: "Monitor 24in", Unit_Price: 320 },
+                { Product_ID: "P-210", Category: "Laptop", Product_Name: "AirLite 14", Unit_Price: 980 },
+                { Product_ID: "P-310", Category: "Tablet", Product_Name: "SlatePro 12", Unit_Price: 620 },
+                { Product_ID: "P-410", Category: "Phone", Product_Name: "PixelEdge 9", Unit_Price: 720 }
             ];
 
             const statuses = ["Delivered", "Delivered", "Delivered", "Pending", "Cancelled"];
@@ -167,25 +178,27 @@
                 d.setDate(today.getDate() - daysAgo);
 
                 // Ensure Today (0), Yesterday (1), and recent days always have multiple lively orders
-                const ordersToday = daysAgo <= 14 ? (daysAgo % 2 === 0 ? 3 : 2) : (daysAgo % 3 === 0 ? 2 : 1);
+                const ordersToday = daysAgo <= 14 ? (daysAgo % 2 === 0 ? 4 : 3) : (daysAgo % 2 === 0 ? 3 : 2);
 
                 for (let k = 0; k < ordersToday; k++) {
-                    const item = catalog[(daysAgo + k * 3) % catalog.length];
-                    const units = ((daysAgo * 3 + k * 5) % 8) + 1;
+                    // Decouple location index from product index so every city sells all categories and multiple products
+                    const loc = locations[(daysAgo + k * 3) % locations.length];
+                    const prod = products[(daysAgo * 5 + k * 7 + Math.floor(daysAgo / 7)) % products.length];
+                    const units = ((daysAgo * 3 + k * 5) % 6) + 1;
                     const discount = [0, 0.05, 0.1, 0.15][(daysAgo + k) % 4];
-                    const netRevenue = Math.round(units * item.Unit_Price * (1 - discount) * 100) / 100;
+                    const netRevenue = Math.round(units * prod.Unit_Price * (1 - discount) * 100) / 100;
 
                     rows.push({
                         Order_ID: `ORD-${orderSeq++}`,
                         Date: toDisplayDate(d),
-                        Region: item.Region,
-                        City: item.City,
-                        Sales_Rep: item.Sales_Rep,
-                        Product_ID: item.Product_ID,
-                        Category: item.Category,
-                        Product_Name: item.Product_Name,
+                        Region: loc.Region,
+                        City: loc.City,
+                        Sales_Rep: loc.Sales_Rep,
+                        Product_ID: prod.Product_ID,
+                        Category: prod.Category,
+                        Product_Name: prod.Product_Name,
                         Units_Sold: units,
-                        Unit_Price: item.Unit_Price,
+                        Unit_Price: prod.Unit_Price,
                         Discount: discount,
                         Status: statuses[(daysAgo + k) % statuses.length],
                         Month: getMonthLabel(d),
@@ -441,6 +454,29 @@
                 });
                 return Object.values(map).slice(0, 10);
             }, [filteredData]);
+
+            const activeCategories = useMemo(() => {
+                return filterOptions.categories.filter(c => c !== 'All');
+            }, [filterOptions.categories]);
+
+            // Custom stacked bar segment shape that rounds only the rightmost tip of each row's stack
+            const renderStackedBarSegment = (catIndex) => (props) => {
+                const { x, y, width, height, fill, payload } = props;
+                if (!width || width <= 0 || !height || height <= 0) return null;
+
+                // Check if any subsequent category in this city has a positive value
+                const hasRightSegment = activeCategories
+                    .slice(catIndex + 1)
+                    .some(nextCat => (Number(payload?.[nextCat]) || 0) > 0);
+
+                if (!hasRightSegment) {
+                    const r = Math.min(6, width / 2, height / 2);
+                    const path = `M${x},${y} L${x + width - r},${y} Q${x + width},${y} ${x + width},${y + r} L${x + width},${y + height - r} Q${x + width},${y + height} ${x + width - r},${y + height} L${x},${y + height} Z`;
+                    return <path d={path} fill={fill} />;
+                }
+
+                return <rect x={x} y={y} width={width} height={height} fill={fill} />;
+            };
 
             const itemRevenueData = useMemo(() => {
                 const map = {};
@@ -827,7 +863,7 @@
                                             </div>
                                             <div className="h-[300px] sm:h-[360px] w-full">
                                                 <ResponsiveContainer width="100%" height="100%">
-                                                    <BarChart data={cityCategoryData} layout="vertical" margin={{ left: 0, right: 10 }}>
+                                                    <BarChart data={cityCategoryData} layout="vertical" margin={{ left: 0, right: 12 }}>
                                                         <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#F1F5F9" />
                                                         <XAxis type="number" hide />
                                                         <YAxis 
@@ -836,20 +872,21 @@
                                                             axisLine={false} 
                                                             tickLine={false} 
                                                             tick={{fill: '#1d1d1f', fontSize: 11, fontWeight: 700}}
-                                                            width={72}
+                                                            width={76}
                                                         />
                                                         <Tooltip 
                                                             cursor={{fill: 'rgba(0,0,0,0.02)'}}
+                                                            formatter={(value, name) => [`₹${Number(value).toLocaleString()}`, name]}
                                                             contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 10px 40px rgba(0,0,0,0.1)', fontSize: '11px', fontWeight: 'bold'}}
                                                         />
                                                         <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 700, paddingTop: '16px' }} />
-                                                        {filterOptions.categories.filter(c => c !== 'All').map((cat, i) => (
+                                                        {activeCategories.map((cat, i) => (
                                                             <Bar 
                                                                 key={cat} 
                                                                 dataKey={cat} 
                                                                 stackId="a" 
                                                                 fill={['#007AFF', '#5856D6', '#FF2D55', '#34C759', '#AF52DE'][i % 5]} 
-                                                                radius={i === filterOptions.categories.length - 2 ? [0, 6, 6, 0] : [0, 0, 0, 0]} 
+                                                                shape={renderStackedBarSegment(i)}
                                                             />
                                                         ))}
                                                     </BarChart>
