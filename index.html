@@ -124,7 +124,6 @@
           props,
           ts: new Date().toISOString(),
         });
-        // Keep last 200 events locally to see which tool gets clicked most
         localStorage.setItem(storageKey, JSON.stringify(existing.slice(-200)));
       } catch (e) {
         // Silent fail if storage is restricted
@@ -134,12 +133,30 @@
     // =========================================================================
     // 2. DATA: 5 PROBLEM AREAS, 12 TOOLS & 3 FEATURED BUILDS
     // =========================================================================
+    const PRODUCTS_DATA = [
+      {
+        slug: 'ordergo',
+        name: 'OrderGo',
+        status: 'LIVE PRODUCT',
+        audience: 'Brokers, Mandi Agents & Commodity Traders',
+        tagline: 'Write and send WhatsApp order confirmations in two taps, and keep a permanent register of every sauda.',
+        points: [
+          'Pick buyer, seller, variety, quintals, rate and freight terms in seconds.',
+          'Generates a clean WhatsApp confirmation slip with zero rate or brokerage typos.',
+          'Saves every deal in a searchable register with one-click Excel export.',
+        ],
+        url: 'https://ordergo.edgeone.dev/',
+        ctaLabel: 'Open OrderGo',
+        uiType: 'ordergo',
+      },
+    ];
+
     const PROBLEM_AREAS = [
       {
         id: '01',
         key: 'leads',
         title: 'Getting & closing more leads',
-        summary: 'Stop losing client numbers in WhatsApp chats and diaries. Follow up on time and quickly send professional quotations.',
+        summary: 'Stop losing clients in WhatsApp chats and diaries. Follow up on time and quickly send professional quotations.',
       },
       {
         id: '02',
@@ -151,7 +168,7 @@
         id: '03',
         key: 'repeat-typing',
         title: 'Automating repetetive manual work',
-        summary: 'Type an information only once. Automate WhatsApp quotations, party ledger entries and dispatch notes.',
+        summary: 'Type an information only once. Automate WhatsApp quotations, party ledger entries and email confirmations.',
       },
       {
         id: '04',
@@ -510,10 +527,122 @@
     ];
 
     // =========================================================================
-    // 3. CODED HTML/CSS UI ILLUSTRATIONS (NO IMAGES, CRISP EDITORIAL LEDGERS)
+    // 3. REAL SCREENSHOTS WITH FALLBACK TO CODED UI PREVIEWS
     // =========================================================================
+    const SCREENSHOT_CONFIG = {
+      'rice-mill': {
+        src: './rice-mill-erp.png',
+        alt: 'Rice Mill ERP — Daily Stock, Broker Performance & Vendor Quality',
+        caption: 'RICE MILL ERP DASHBOARD',
+      },
+      crm: {
+        src: './b2b-crm.png',
+        alt: 'Central CRM — Active B2B Pipeline & Follow-Up Board',
+        caption: 'CENTRAL B2B PIPELINE CRM',
+      },
+      'restaurant-wa': {
+        src: './restaurant-order-desk.png',
+        secondarySrc: './wa-order-msg.png',
+        alt: 'Restaurant 2-Tap WhatsApp Order Desk & Generated Message',
+        caption: '2-TAP ORDER DESK & WHATSAPP SLIP',
+      },
+      ordergo: {
+        src: './ordergo-product.png',
+        alt: 'OrderGo — Trade & Counterparty Sauda Drafter',
+        caption: 'ORDERGO TRADE DESK',
+      },
+      'job-card': {
+        src: './job-card-tracker_2.png',
+        alt: 'Job Card Pro — Workshop & Press Floor Operations Hub',
+        caption: 'PRINTING JOB CARD TRACKER',
+      },
+      'boutique-pnl': {
+        src: './boutique-pnl.png',
+        alt: 'Riwaaz Boutique — Monthly Net Profit & Expense Tracker',
+        caption: 'BOUTIQUE P&L TRACKER',
+      },
+      'live-tracker': {
+        src: './live-sheets-tracker.png',
+        alt: 'BI Workspace — Live Revenue & Sales Trajectory Tracker',
+        caption: 'LIVE TRACKER FROM SHEETS & CSV',
+      },
+      'review-qr': {
+        src: './auto-review-qr.png',
+        alt: 'Auto Review Generator — Counter QR Customer Flow',
+        caption: '15-SECOND AUTO REVIEW GENERATOR',
+      },
+      directory: {
+        src: './alumni-directory.png',
+        alt: 'Alumni & Trade Connect — Searchable Member Directory',
+        caption: 'SEARCHABLE MEMBER DIRECTORY',
+      },
+    };
+
     const ToolUIPreview = ({ type }) => {
-      // 1. Rice Mill & Order Desk Ledger Screen (Used in Hero & Featured Work 1)
+      const [imgFailed, setImgFailed] = useState(false);
+
+      useEffect(() => {
+        setImgFailed(false);
+      }, [type]);
+
+      const shot = SCREENSHOT_CONFIG[type];
+
+      // Render real screenshot(s) when configured and loaded successfully
+      if (shot && !imgFailed) {
+        // Special side-by-side frame for Restaurant Order Desk + WhatsApp Slip
+        if (shot.secondarySrc) {
+          return (
+            <div className="bg-surface border border-hairline rounded p-3 sm:p-4">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-muted pb-2.5 mb-3 border-b border-hairline flex items-center justify-between">
+                <span>{shot.caption}</span>
+                <span className="text-forest">REAL SCREENSHOT</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-paper border border-hairline p-3 rounded">
+                <div className="sm:col-span-7 flex justify-center">
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    onError={() => setImgFailed(true)}
+                    className="w-full max-h-[380px] object-contain border border-hairline bg-surface rounded"
+                  />
+                </div>
+                <div className="sm:col-span-5 flex flex-col items-center justify-center">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-saffron mb-1.5">
+                    RECEIVED ON WHATSAPP
+                  </div>
+                  <img
+                    src={shot.secondarySrc}
+                    alt="Generated WhatsApp Order Message"
+                    onError={() => setImgFailed(true)}
+                    className="w-full max-w-[280px] object-contain border border-hairline rounded"
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        // Standard single-app screenshot frame (handles both desktop & tall mobile screens cleanly)
+        return (
+          <div className="bg-surface border border-hairline rounded p-3 sm:p-4">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-muted pb-2.5 mb-3 border-b border-hairline flex items-center justify-between">
+              <span>{shot.caption}</span>
+              <span className="text-forest">REAL SCREENSHOT</span>
+            </div>
+            <div className="bg-paper border border-hairline rounded p-2 sm:p-3 flex justify-center items-center overflow-hidden">
+              <img
+                src={shot.src}
+                alt={shot.alt}
+                onError={() => setImgFailed(true)}
+                className="w-full max-h-[430px] object-contain rounded"
+              />
+            </div>
+          </div>
+        );
+      }
+
+      // Fallback Coded HTML/CSS Previews (for tools without screenshots yet)
+      // 1. Rice Mill & Order Desk Ledger Screen
       if (type === 'rice-mill') {
         return (
           <div className="bg-surface border border-hairline rounded p-4 sm:p-5 text-ink">
@@ -1269,13 +1398,16 @@
                   Solutions
                 </a>
                 <a
-                  href="https://ordergo.edgeone.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('solution_view', { slug: 'ordergo-external' })}
-                  className="text-ink hover:underline underline-offset-4"
+                  href="#/products"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/products');
+                  }}
+                  className={`hover:underline underline-offset-4 ${
+                    isActive('/products') ? 'text-forest font-semibold underline' : 'text-ink'
+                  }`}
                 >
-                  OrderGo
+                  Products
                 </a>
                 <a
                   href="#/work"
@@ -1355,14 +1487,13 @@
                   >
                     Solutions (12 tools)
                   </button>
-                  <a
-                    href="https://ordergo.edgeone.dev/"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => handleNav('/products')}
                     className="py-4 text-left font-serif text-2xl text-ink"
                   >
-                    OrderGo (Live product)
-                  </a>
+                    Products
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleNav('/work')}
@@ -1444,14 +1575,13 @@
               >
                 Solutions
               </button>
-              <a
-                href="https://ordergo.edgeone.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => navigate('/products')}
                 className="text-ink hover:underline underline-offset-4"
               >
-                OrderGo
-              </a>
+                Products
+              </button>
               <button
                 type="button"
                 onClick={() => navigate('/work')}
@@ -1485,10 +1615,9 @@
     // 7. PAGE 1: HOME (/)
     // =========================================================================
     const HomePage = ({ navigate }) => {
-      const [activeCategory, setActiveCategory] = useState('all');
+      const [activeCategory, setActiveCategory] = useState('leads');
 
       const filteredTools = useMemo(() => {
-        if (activeCategory === 'all') return TOOLS_DATA;
         return TOOLS_DATA.filter((tool) => tool.categoryKey === activeCategory);
       }, [activeCategory]);
 
@@ -1501,13 +1630,13 @@
                 {/* Left 6 cols */}
                 <div className="lg:col-span-6">
                   <div className="font-mono text-xs text-saffron uppercase tracking-wider mb-2">
-                    Cut down your salary costs by up-to 40%
+                    Less manual work. more control.
                   </div>
                   <h1 className="font-serif text-4xl sm:text-[46px] font-normal leading-[1.12] tracking-tight text-ink">
-                    Custom Softwares for Businesses that run on WhatsApp, Excel & Memory.
+                    Custom Applications for MSMEs that still run on WhatsApp & Excel.
                   </h1>
                   <p className="mt-5 text-[17px] text-muted leading-relaxed">
-                    Saarrthi builds simple tools that your staff can actually use. Order desks, ERPs, trackers and portals, ready in 2-3 weeks.
+                    We build simple tools that your staff can use from Day 1. From Order desks & dashboards to custom ERPs, we make everyday operations easier. Ready in 2-3 weeks.
                   </p>
                   <div className="mt-7 flex flex-wrap items-center gap-6">
                     <a
@@ -1546,66 +1675,66 @@
             </div>
           </section>
 
-          {/* 2. WHERE IT HURTS (5 NUMBERED ROWS) */}
+          {/* 2. WHERE IT HURTS (FULL-WIDTH COMPACT CARD GRID TO REDUCE SCROLL & WHITESPACE) */}
           <section className="border-b border-hairline">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div className="lg:col-span-4">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-hairline">
+                <div>
                   <div className="font-mono text-xs uppercase tracking-wider text-muted">
                     The Pain Points
                   </div>
                   <h2 className="font-serif text-3xl sm:text-4xl font-normal mt-2 leading-tight">
                     Five daily problems we solve.
                   </h2>
-                  <p className="mt-3 text-muted">
-                    You do not need multiple expensive softwares. You need one system that kills daily confusion.
-                  </p>
                 </div>
+                <p className="text-muted text-[16px] max-w-md">
+                  You do not need multiple expensive software. You need one system that kills daily confusion.
+                </p>
+              </div>
 
-                <div className="lg:col-span-8 divide-y divide-hairline border-t border-b border-hairline">
-                  {PROBLEM_AREAS.map((area) => (
-                    <a
-                      key={area.id}
-                      href="#/solutions"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigate('/solutions');
-                      }}
-                      className="block py-5 group hover:bg-surface px-3 -mx-3 transition-colors"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                        <div className="flex items-baseline gap-4">
-                          <span className="font-mono text-sm font-semibold text-saffron">
-                            {area.id}
-                          </span>
-                          <h3 className="font-serif text-xl sm:text-2xl text-ink group-hover:underline underline-offset-4">
-                            {area.title}
-                          </h3>
-                        </div>
-                        <span className="font-mono text-xs text-forest underline underline-offset-4 shrink-0">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {PROBLEM_AREAS.map((area) => (
+                  <a
+                    key={area.id}
+                    href="#/solutions"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate('/solutions');
+                    }}
+                    className="bg-surface border border-hairline rounded p-5 flex flex-col justify-between hover:border-forest group transition-colors"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-semibold text-saffron">
+                          {area.id}
+                        </span>
+                        <span className="font-mono text-xs text-forest underline underline-offset-4">
                           See tools
                         </span>
                       </div>
-                      <p className="mt-1.5 sm:pl-9 text-muted text-[16px]">
+                      <h3 className="font-serif text-xl text-ink mt-2.5 group-hover:underline underline-offset-4 leading-snug">
+                        {area.title}
+                      </h3>
+                      <p className="mt-2 text-muted text-[15px] leading-relaxed">
                         {area.summary}
                       </p>
-                    </a>
-                  ))}
-                </div>
+                    </div>
+                  </a>
+                ))}
               </div>
             </div>
           </section>
 
           {/* 3. SELECTED WORK (3 BLOCKS, ALTERNATING LAYOUT) */}
           <section className="border-b border-hairline">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-hairline">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-hairline">
                 <div>
                   <div className="font-mono text-xs uppercase tracking-wider text-muted">
                     Portfolio Results
                   </div>
                   <h2 className="font-serif text-3xl sm:text-4xl font-normal mt-2">
-                    Custom tools built for Indian floors and mandis.
+                    Impact on our Clients
                   </h2>
                 </div>
                 <button
@@ -1613,15 +1742,18 @@
                   onClick={() => navigate('/work')}
                   className="text-forest font-medium underline underline-offset-4 self-start sm:self-auto"
                 >
-                  Read full before & after breakdown
+                  Read full before & after case studies
                 </button>
               </div>
 
-              <div className="divide-y divide-hairline">
+              <div className="mt-6 sm:mt-0 space-y-6 sm:space-y-0 sm:divide-y sm:divide-hairline">
                 {FEATURED_WORK.map((item, idx) => {
                   const isReversed = idx === 1;
                   return (
-                    <div key={item.id} className="py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div
+                      key={item.id}
+                      className="bg-surface sm:bg-transparent border border-hairline sm:border-0 rounded sm:rounded-none p-5 sm:p-0 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center"
+                    >
                       {/* Text Column */}
                       <div className={`lg:col-span-5 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
                         <div className="font-mono text-xs text-saffron uppercase tracking-wider">
@@ -1631,15 +1763,15 @@
                           {item.title}
                         </h3>
 
-                        <div className="mt-4 space-y-3 text-[16px]">
-                          <div>
-                            <span className="font-mono text-xs uppercase text-muted block">
+                        <div className="mt-4 grid grid-cols-1 gap-3 text-[15px] sm:text-[16px]">
+                          <div className="bg-paper sm:bg-transparent border border-hairline sm:border-0 p-3 sm:p-0 rounded">
+                            <span className="font-mono text-[11px] uppercase text-muted block">
                               THE PROBLEM
                             </span>
                             <p className="text-ink mt-0.5">{item.problem}</p>
                           </div>
-                          <div>
-                            <span className="font-mono text-xs uppercase text-muted block">
+                          <div className="bg-paper sm:bg-transparent border border-hairline sm:border-0 p-3 sm:p-0 rounded">
+                            <span className="font-mono text-[11px] uppercase text-muted block">
                               WHAT WE BUILT
                             </span>
                             <p className="text-ink mt-0.5">{item.built}</p>
@@ -1647,7 +1779,7 @@
                         </div>
 
                         <div className="mt-5 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
-                          <span className="font-mono text-xs bg-surface border border-hairline px-2.5 py-1 text-forest">
+                          <span className="font-mono text-xs bg-paper sm:bg-surface border border-hairline px-2.5 py-1 text-forest">
                             {item.metric}
                           </span>
                           <button
@@ -1674,63 +1806,47 @@
             </div>
           </section>
 
-          {/* 4. ORDERGO BAND (FULL-WIDTH #0F3D2E FOREST BACKGROUND) */}
+          {/* 4. PRODUCTS BAND (FULL-WIDTH #0F3D2E FOREST BACKGROUND) */}
           <section className="bg-forest text-surface border-b border-hairline">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="max-w-2xl">
                 <div className="font-mono text-xs uppercase tracking-wider text-saffron">
-                  LIVE PRODUCT / ORDERGO
+                  PRODUCTS BY SAARRTHI
                 </div>
                 <p className="font-serif text-2xl sm:text-3xl font-normal leading-snug mt-2 text-surface">
-                  Our first product. OrderGo helps brokers write and send WhatsApp order confirmations in two taps, and keeps a record of every deal.
+                  Our first product, OrderGo, helps brokers write and send WhatsApp order confirmations in two taps, and keeps a record of every deal. Explore all shipped products here.
                 </p>
               </div>
-              <div className="shrink-0">
-                <a
-                  href="https://ordergo.edgeone.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEvent('solution_view', { slug: 'ordergo-band' })}
+              <div className="shrink-0 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('/products')}
                   className="inline-block bg-surface text-forest font-medium px-6 py-3.5 rounded hover:opacity-95"
                 >
-                  Visit OrderGo
-                </a>
+                  Explore Products
+                </button>
               </div>
             </div>
           </section>
 
-          {/* 5. 12 TOOLS WE HAVE BUILT BEFORE */}
+          {/* 5. TOOLS WE HAVE BUILT BEFORE (NO "ALL" TAB — FOCUSED CATEGORY CARDS) */}
           <section className="border-b border-hairline">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-              <div className="font-mono text-xs uppercase tracking-wider text-muted">
-                PROVEN BUILDING BLOCKS
-              </div>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
               <h2 className="font-serif text-3xl sm:text-4xl font-normal mt-2">
                 Tools we have built before.
               </h2>
               <p className="mt-2 text-muted max-w-2xl">
-                Click any tool below to see what it replaces, how it works on your phone and what other businesses use it.
+                Pick a daily problem area below to see the exact tools we have built for it.
               </p>
 
-              {/* Plain Text Filter Tabs with Saffron Underline (No Pills) */}
-              <div className="mt-7 pb-3 border-b border-hairline flex flex-wrap items-center gap-x-6 gap-y-3">
-                <button
-                  type="button"
-                  onClick={() => setActiveCategory('all')}
-                  className={`pb-1.5 text-sm font-medium transition-colors ${
-                    activeCategory === 'all'
-                      ? 'text-ink border-b-2 border-saffron'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  All 12 tools
-                </button>
+              {/* Category Tabs: Horizontal scroll on mobile, wrap on desktop, no "All" */}
+              <div className="mt-6 pb-3 border-b border-hairline flex items-center gap-x-6 gap-y-3 overflow-x-auto sm:flex-wrap">
                 {PROBLEM_AREAS.map((area) => (
                   <button
                     key={area.key}
                     type="button"
                     onClick={() => setActiveCategory(area.key)}
-                    className={`pb-1.5 text-sm font-medium transition-colors ${
+                    className={`pb-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
                       activeCategory === area.key
                         ? 'text-ink border-b-2 border-saffron'
                         : 'text-muted hover:text-ink'
@@ -1741,42 +1857,50 @@
                 ))}
               </div>
 
-              {/* Clean Ledger List of Tools */}
-              <div className="divide-y divide-hairline border-b border-hairline">
+              {/* Clean Cards Grid for Selected Category (Compact & Visual Separation) */}
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredTools.map((tool, index) => (
                   <a
                     key={tool.slug}
                     href={`#/solutions/${tool.slug}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      trackEvent('solution_view', { slug: tool.slug, source: 'home_12_tools' });
+                      trackEvent('solution_view', { slug: tool.slug, source: 'home_category_cards' });
                       navigate(`/solutions/${tool.slug}`);
                     }}
-                    className="py-4 px-3 -mx-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-surface group transition-colors"
+                    className="bg-surface border border-hairline rounded p-5 flex flex-col justify-between hover:border-forest group transition-colors"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                      <span className="font-mono text-xs text-saffron">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-serif text-xl text-ink group-hover:underline underline-offset-4">
+                    <div>
+                      <div className="flex items-center justify-between font-mono text-xs">
+                        <span className="text-saffron font-semibold">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-muted">2-3 WEEKS</span>
+                      </div>
+                      <h3 className="font-serif text-xl text-ink mt-2 group-hover:underline underline-offset-4">
                         {tool.name}
-                      </span>
-                      <span className="text-sm text-muted">
+                      </h3>
+                      <p className="mt-2 text-sm text-muted leading-relaxed">
                         {tool.shortDesc}
+                      </p>
+                    </div>
+                    <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between">
+                      <span className="font-mono text-[11px] text-muted">
+                        MOBILE & DESKTOP
+                      </span>
+                      <span className="font-mono text-xs text-forest font-semibold underline underline-offset-4">
+                        Open page
                       </span>
                     </div>
-                    <span className="font-mono text-xs text-forest underline underline-offset-4 shrink-0">
-                      Open page
-                    </span>
                   </a>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* 6. HOW WE WORK (4 SHORT STEPS) */}
+          {/* 6. HOW WE WORK (4 SHORT STEPS IN DISTINCT CARDS ON MOBILE) */}
           <section className="border-b border-hairline bg-surface">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
               <div className="font-mono text-xs uppercase tracking-wider text-muted">
                 HOW WE WORK
               </div>
@@ -1784,46 +1908,46 @@
                 From first call to live floor use in three weeks.
               </h2>
 
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-hairline bg-paper divide-y sm:divide-y-0 sm:divide-x divide-hairline">
-                <div className="p-6">
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-0 sm:border sm:border-hairline sm:bg-paper sm:divide-y-0 sm:divide-x sm:divide-hairline">
+                <div className="bg-paper border border-hairline sm:border-0 rounded sm:rounded-none p-5 sm:p-6">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-saffron font-semibold">01</span>
                     <span className="text-muted">DAY 1</span>
                   </div>
-                  <h3 className="font-serif text-xl mt-3">Introduction call</h3>
+                  <h3 className="font-serif text-xl mt-2.5">Introduction call</h3>
                   <p className="mt-2 text-sm text-muted">
-                    You show us your current way of working, bottlenecks, constraints, and softwares/apps used.
+                    You show us your current way of working, bottlenecks, constraints, and software/apps used.
                   </p>
                 </div>
 
-                <div className="p-6">
+                <div className="bg-paper border border-hairline sm:border-0 rounded sm:rounded-none p-5 sm:p-6">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-saffron font-semibold">02</span>
                     <span className="text-muted">DAYS 3-10</span>
                   </div>
-                  <h3 className="font-serif text-xl mt-3">Working dummy for testing</h3>
+                  <h3 className="font-serif text-xl mt-2.5">Working dummy for testing</h3>
                   <p className="mt-2 text-sm text-muted">
                     We send a demo you can use on your own phone. You tell us what features to add or remove.
                   </p>
                 </div>
 
-                <div className="p-6">
+                <div className="bg-paper border border-hairline sm:border-0 rounded sm:rounded-none p-5 sm:p-6">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-saffron font-semibold">03</span>
                     <span className="text-muted">WEEKS 2-3</span>
                   </div>
-                  <h3 className="font-serif text-xl mt-3">Go live with your data</h3>
+                  <h3 className="font-serif text-xl mt-2.5">Go live with your data</h3>
                   <p className="mt-2 text-sm text-muted">
                     We load your real party names, item rates and opening stock, and train your staff in Hindi or English.
                   </p>
                 </div>
 
-                <div className="p-6">
+                <div className="bg-paper border border-hairline sm:border-0 rounded sm:rounded-none p-5 sm:p-6">
                   <div className="flex items-center justify-between font-mono text-xs">
                     <span className="text-saffron font-semibold">04</span>
                     <span className="text-muted">ONGOING</span>
                   </div>
-                  <h3 className="font-serif text-xl mt-3">WhatsApp support</h3>
+                  <h3 className="font-serif text-xl mt-2.5">WhatsApp support</h3>
                   <p className="mt-2 text-sm text-muted">
                     Need a new column or a report tweak next month? Message us on WhatsApp and we fix it fast.
                   </p>
@@ -1860,7 +1984,7 @@
                     </div>
                     <div className="flex-1">
                       <p className="text-[17px] text-ink leading-relaxed">
-                        Saarrthi is founded by Rishabh Sharma. Before starting Saarrthi, Rishabh was an Entrepreneur-in-Residence at Poshn, where he grew agri-commodity trade-finance business to INR 330 Cr+ with an 8-person team. Working daily with grain millers, brokers and traders showed him why most expensive softwares fail: they are built for clerks in corporates, not for busy Indian MSME business owners checking status on a phone while coordinating truck dispatches.
+                        Saarrthi is founded by Rishabh Sharma. Before starting Saarrthi, Rishabh was a Business Head at Poshn, where he grew commodity trade-finance business to INR 330 Cr+. Working daily with millers, brokers and traders, he understood that most expensive software are built for corporates, and not for the owner-led MSMEs.
                       </p>
                       <div className="mt-5 pt-4 border-t border-hairline flex flex-wrap items-center gap-6 font-mono text-xs">
                         <a
@@ -1913,13 +2037,13 @@
           <section className="border-b border-hairline">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
               <div className="font-mono text-xs uppercase tracking-wider text-muted">
-                SOLUTIONS DIRECTORY
+                OUR PAST SOLUTIONS
               </div>
               <h1 className="font-serif text-4xl sm:text-5xl font-normal mt-2 max-w-3xl leading-tight">
-                12 simple tools grouped by the daily problem they solve.
+                Simple tools for your unique problem.
               </h1>
               <p className="mt-4 text-muted max-w-2xl">
-                Every tool below is built to your exact party rules, units and Hindi or English labels. Pick the problem closest to your shop, mill or office.
+                Every tool is customized to your clientele type and industry practices. Pick the problem closest to your business.
               </p>
             </div>
           </section>
@@ -2130,10 +2254,10 @@
                 CASE STUDIES / BEFORE & AFTER
               </div>
               <h1 className="font-serif text-4xl sm:text-5xl font-normal mt-2 max-w-3xl leading-tight">
-                How Indian owners replaced scattered registers and WhatsApp chats.
+                Impact on our Clients.
               </h1>
               <p className="mt-4 text-muted max-w-2xl">
-                Every build below started with an Intro phone call and went live with real staff in under three weeks.
+                Every case study below started with a phone call and went live with in under a month.
               </p>
             </div>
           </section>
@@ -2190,13 +2314,109 @@
                 </div>
               </div>
             ))}
+
+            {/* View All Solutions Footer Link */}
+            <div className="pt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-muted text-[16px]">
+                Looking for something specific to your trade operations?
+              </p>
+              <a
+                href="#/solutions"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/solutions');
+                }}
+                className="font-medium text-forest underline underline-offset-4 text-base"
+              >
+                Click to view all solutions
+              </a>
+            </div>
           </section>
         </div>
       );
     };
 
     // =========================================================================
-    // 11. PAGE 3B: ABOUT & CONTACT (/about)
+    // 10B. PAGE 3B: PRODUCTS (/products)
+    // =========================================================================
+    const ProductsPage = ({ navigate }) => {
+      return (
+        <div>
+          <section className="border-b border-hairline">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-14">
+              <div className="font-mono text-xs uppercase tracking-wider text-saffron">
+                PRODUCTS BY SAARRTHI
+              </div>
+              <h1 className="font-serif text-4xl sm:text-5xl font-normal mt-2 max-w-3xl leading-tight">
+                Ready-to-use applications for your day-to-day business.
+              </h1>
+              <p className="mt-4 text-muted max-w-2xl">
+                Alongside custom builds, we ship simple standalone tools that any trader, broker or business owner can start using today.
+              </p>
+            </div>
+          </section>
+
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+            {PRODUCTS_DATA.map((product) => (
+              <div
+                key={product.slug}
+                className="bg-surface border border-hairline rounded p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+              >
+                <div className="lg:col-span-5">
+                  <div className="font-mono text-xs uppercase tracking-wider text-saffron font-semibold">
+                    {product.status}
+                  </div>
+                  <h2 className="font-serif text-3xl sm:text-4xl font-normal mt-2 text-ink">
+                    {product.name}
+                  </h2>
+                  <div className="font-mono text-xs text-muted mt-1">
+                    BUILT FOR: {product.audience}
+                  </div>
+                  <p className="mt-4 text-[16px] text-ink leading-relaxed">
+                    {product.tagline}
+                  </p>
+                  <ul className="mt-4 space-y-2.5 text-sm text-muted border-t border-hairline pt-4">
+                    {product.points.map((pt, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <span className="font-mono text-xs text-forest font-semibold mt-0.5">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-ink">{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    <a
+                      href={product.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('solution_view', { slug: product.slug, source: 'products_page' })}
+                      className="bg-forest text-surface px-6 py-3 rounded font-medium hover:opacity-95"
+                    >
+                      {product.ctaLabel}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/about')}
+                      className="text-forest underline underline-offset-4 text-sm font-medium"
+                    >
+                      Request custom version for your trade
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <ToolUIPreview type={product.uiType} />
+                </div>
+              </div>
+            ))}
+          </section>
+        </div>
+      );
+    };
+
+    // =========================================================================
+    // 11. PAGE 3C: ABOUT & CONTACT (/about)
     // =========================================================================
     const AboutPage = () => {
       return (
@@ -2210,7 +2430,7 @@
                 Saarrthi means charioteer, the one who steers.
               </h1>
               <p className="mt-5 text-[17px] text-ink max-w-3xl leading-relaxed">
-                In Indian business, the owner is the one steering the whole operation: buying raw material, checking quality, talking to brokers and chasing pending payments. We build simple software tools that sit quietly beside you and keep every number in line, so you do not have to carry the entire business in your head.
+                In Indian business, the owner is the one steering the whole operation: buying raw material, checking quality, talking to brokers and chasing pending payments. We build simple tools that reduce chaotic manual work, so you do not have to carry the entire business in your head.
               </p>
             </div>
           </section>
@@ -2239,10 +2459,10 @@
                       Rishabh Sharma
                     </h2>
                     <p className="mt-3 text-[16px] text-ink leading-relaxed">
-                      Before starting Saarrthi, Rishabh was an Entrepreneur-in-Residence (EIR) at Poshn, where he grew agri-commodity trade-finance business to INR 330 Cr+ with an 8-person team.
+                      Before starting Saarrthi, Rishabh was a Business Head at Poshn, where he grew commodity trade-finance business to INR 330 Cr+ with an 8-person team.
                     </p>
                     <p className="mt-3 text-[16px] text-muted leading-relaxed">
-                      Having worked directly with rice millers, mandi brokers, B2B distributors and retailers, he builds easy-to-use softwares which field staff and accountants adopt on day one.
+                      Having worked directly with rice millers, mandi brokers, B2B distributors and retailers, he builds easy-to-use applications which field staff and accountants adopt on day one.
                     </p>
                   </div>
                 </div>
@@ -2339,6 +2559,9 @@
         if (route.startsWith('/solutions/')) {
           const slug = route.replace('/solutions/', '');
           return <SolutionDetailPage slug={slug} navigate={navigate} />;
+        }
+        if (route === '/products') {
+          return <ProductsPage navigate={navigate} />;
         }
         if (route === '/work') {
           return <WorkPage navigate={navigate} />;
